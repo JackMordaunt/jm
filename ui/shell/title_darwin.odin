@@ -3,7 +3,7 @@ package shell
 
 import "base:intrinsics"
 import "core:log"
-import NS "core:sys/darwin/Foundation"
+import NS "vendor:darwin/AppKit"
 import sdl3 "vendor:sdl3"
 
 import "jm:ui"
@@ -223,7 +223,7 @@ title_mac_event :: proc "c" (block: ^Title_Mac_Block, event: ^NS.Event) -> ^NS.E
 	if title_mac_drag(w, &point) != .DRAGGABLE {
 		return event
 	}
-	defaults := NS.UserDefaults_standardUserDefaults()
+	defaults := NS.UserDefaults.standardUserDefaults()
 	action := intrinsics.objc_send(^NS.String, defaults, "stringForKey:", NS.MakeConstantString("AppleActionOnDoubleClick"))
 	selected := title_mac_action(action)
 	if action == nil && intrinsics.objc_send(NS.BOOL, defaults, "boolForKey:", NS.MakeConstantString("AppleMiniaturizeOnDoubleClick")) {

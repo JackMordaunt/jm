@@ -2,7 +2,7 @@
 package shell
 
 import "base:intrinsics"
-import NS "core:sys/darwin/Foundation"
+import NS "vendor:darwin/AppKit"
 
 // A trackpad's scroll on macOS is in points: the content should move as
 // far as the fingers did, and after they lift, as far as the momentum

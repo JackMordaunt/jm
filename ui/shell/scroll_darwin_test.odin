@@ -2,16 +2,10 @@
 package shell
 
 import "base:intrinsics"
+import CF "core:sys/darwin/CoreFoundation"
+import CG "core:sys/darwin/CoreGraphics"
 import "core:testing"
-import NS "core:sys/darwin/Foundation"
-
-foreign import core_graphics "system:CoreGraphics.framework"
-
-@(private = "file")
-foreign core_graphics {
-	CGEventCreateScrollWheelEvent2 :: proc "c" (source: rawptr, units: u32, wheel_count: u32, wheel1, wheel2, wheel3: i32) -> rawptr ---
-	CFRelease :: proc "c" (cf: rawptr) ---
-}
+import NS "vendor:darwin/AppKit"
 
 @(private = "file")
 UNIT_PIXEL :: 0 // kCGScrollEventUnitPixel: a trackpad's continuous scroll
@@ -22,7 +16,7 @@ UNIT_LINE :: 1 // kCGScrollEventUnitLine: a wheel's notches
 // scroll_event is a real NSEvent for a vertical scroll of amount units.
 @(private = "file")
 scroll_event :: proc(units: u32, amount: i32) -> (^NS.Event, rawptr) {
-	cg := CGEventCreateScrollWheelEvent2(nil, units, 1, amount, 0, 0)
+	cg := CG.EventCreateScrollWheelEvent2(nil, CG.ScrollEventUnit(units), 1, amount, 0, 0)
 	return intrinsics.objc_send(^NS.Event, NS.Event, "eventWithCGEvent:", cg), cg
 }
 
@@ -33,9 +27,9 @@ scroll_event :: proc(units: u32, amount: i32) -> (^NS.Event, rawptr) {
 scroll_records_match_sdls_wheel_events :: proc(t: ^testing.T) {
 	record_count = 0
 	trackpad, cg1 := scroll_event(UNIT_PIXEL, 7)
-	defer CFRelease(cg1)
+	defer CF.Release(cg1)
 	wheel, cg2 := scroll_event(UNIT_LINE, -2)
-	defer CFRelease(cg2)
+	defer CF.Release(cg2)
 	testing.expect(t, bool(trackpad->hasPreciseScrollingDeltas()), "a pixel scroll is precise")
 	testing.expect(t, !bool(wheel->hasPreciseScrollingDeltas()), "a line scroll is not")
 

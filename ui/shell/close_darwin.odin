@@ -3,7 +3,8 @@ package shell
 
 import "base:intrinsics"
 import "core:log"
-import NS "core:sys/darwin/Foundation"
+import ObjC "core:sys/darwin/ObjectiveC"
+import NS "vendor:darwin/AppKit"
 import "vendor:sdl3"
 
 // On macOS closing the window does not quit the application: Cmd+W, or the
@@ -51,8 +52,8 @@ reopen_watch :: proc() {
 		log.warn("ui/shell: NSApp has no delegate; the window cannot be brought back from the Dock")
 		return
 	}
-	added := NS.class_addMethod(
-		NS.object_getClass(delegate),
+	added := ObjC.class_addMethod(
+		ObjC.object_getClass(delegate),
 		intrinsics.objc_find_selector("applicationShouldHandleReopen:hasVisibleWindows:"),
 		auto_cast should_handle_reopen,
 		"B@:@B",

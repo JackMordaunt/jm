@@ -4,7 +4,7 @@ package shell
 import "base:intrinsics"
 import "core:fmt"
 import "core:os"
-import NS "core:sys/darwin/Foundation"
+import NS "vendor:darwin/AppKit"
 import "core:time"
 import sdl3 "vendor:sdl3"
 
@@ -91,7 +91,7 @@ native_title_test :: proc() {
 	// the monitor: both the preserved responder chain and local monitor
 	// registration must actually work.
 	native_title_client_click(&w)
-	defaults := NS.UserDefaults_standardUserDefaults()
+	defaults := NS.UserDefaults.standardUserDefaults()
 	action := intrinsics.objc_send(
 		^NS.String,
 		defaults,
@@ -243,14 +243,14 @@ native_title_layout :: proc(w: ^Window) {
 			"native button aligns with the client toolbar",
 		)
 		p := NS.Point{r.origin.x + r.size.width / 2, r.origin.y + r.size.height / 2}
-		p = parent->convertPointFromView(p, content)
+		p = parent->convertPoint_fromView(p, content)
 		assert(
 			intrinsics.objc_send(^NS.View, parent, "hitTest:", p) == button,
 			"AppKit hit-tests the native button",
 		)
 	}
 	for x in ([]NS.Float{100, bounds.size.width - 20}) {
-		p := parent->convertPointFromView({x, bounds.size.height - 26}, content)
+		p := parent->convertPoint_fromView({x, bounds.size.height - 26}, content)
 		assert(
 			intrinsics.objc_send(^NS.View, parent, "hitTest:", p) == content,
 			"native chrome does not intercept client tools",

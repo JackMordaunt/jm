@@ -2,7 +2,7 @@
 package shell
 
 import "base:intrinsics"
-import NS "core:sys/darwin/Foundation"
+import NS "vendor:darwin/AppKit"
 import sdl3 "vendor:sdl3"
 
 @(objc_class="NSAppearance")
