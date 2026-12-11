@@ -464,7 +464,7 @@ oldest :: proc(a: ^Arena) -> rawptr {
 total_used :: proc(a: ^Arena) -> uint {
 	switch a.kind {
 	case .Virtual:
-		return a.virt.total_used
+		return virtual.arena_total_used(&a.virt)
 	case .Temp:
 		return a.temp.total_used
 	}
@@ -478,7 +478,14 @@ view :: proc(a: ^Arena, b: rawptr) -> (base: [^]byte, used, limit: uint, prev: r
 	switch a.kind {
 	case .Virtual:
 		v := (^virtual.Memory_Block)(b)
-		return v.base, v.used, v.committed, v.prev
+		// The arena counts its current block's bytes in its own state and brings
+		// the block's field up to date only when it changes or resets a block
+		// (core:mem/virtual arena.odin, Odin dev-2026-12).
+		used = v.used
+		if v == a.virt.curr_block {
+			used += virtual.arena_total_used(&a.virt) - a.virt.total_used
+		}
+		return v.base, used, v.committed, v.prev
 	case .Temp:
 		t := (^runtime.Memory_Block)(b)
 		return t.base, t.used, t.capacity, t.prev

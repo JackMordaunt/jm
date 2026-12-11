@@ -121,7 +121,6 @@ test_csv_and_tsv_read_back_through_core_csv :: proc(t: ^testing.T) {
 	write_record(&b, TSV, fields)
 	r: csv.Reader
 	r.comma = '\t'
-	r.multiline_fields = true
 	csv.reader_init_with_string(&r, strings.to_string(b), context.temp_allocator)
 	defer csv.reader_destroy(&r)
 	got, err := csv.read(&r, context.temp_allocator)
@@ -131,7 +130,6 @@ test_csv_and_tsv_read_back_through_core_csv :: proc(t: ^testing.T) {
 	strings.builder_reset(&b)
 	write_record(&b, CSV, fields)
 	r2: csv.Reader
-	r2.multiline_fields = true
 	csv.reader_init_with_string(&r2, strings.to_string(b), context.temp_allocator)
 	defer csv.reader_destroy(&r2)
 	got, err = csv.read(&r2, context.temp_allocator)

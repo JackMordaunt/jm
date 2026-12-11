@@ -169,7 +169,7 @@ set_field :: proc(base: rawptr, ti: ^runtime.Type_Info, path, value: string, all
 		if path != "" || info.is_cstring {
 			return
 		}
-		if s, _, ok := strconv.unquote_string(value, allocator); ok {
+		if s, _, err := strconv.unquote_string(value, allocator); err == nil {
 			(^string)(base)^ = s
 		}
 	}
