@@ -17,7 +17,11 @@ package zstd
 import "core:c"
 
 when ODIN_OS == .Windows {
-	foreign import lib "lib/zstd.lib"
+	// vendor:curl's Windows archives bundle their own zstd. The linker takes
+	// an object whole, before it searches any archive, so this object defines
+	// every ZSTD_ symbol, curl's references included, and curl's copy is not
+	// pulled in.
+	foreign import lib "lib/zstd.obj"
 } else when ODIN_OS == .Darwin {
 	// libpthread is part of libSystem: the macOS tests link without -lpthread.
 	foreign import lib "lib/zstd.a"
