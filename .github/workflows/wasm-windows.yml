@@ -55,7 +55,7 @@ jobs:
       - name: trap tests, one at a time
         id: traps
         run: |
-          flags="-vet -strict-style -debug -collection:jm=$GITHUB_WORKSPACE -define:ODIN_TEST_THREADS=1"
+          flags="-linker:msvc -vet -strict-style -debug -collection:jm=$GITHUB_WORKSPACE -define:ODIN_TEST_THREADS=1"
           mkdir -p build/test
           faulted=""
           for t in trap_unreachable trap_out_of_bounds trap_division_by_zero; do
@@ -80,7 +80,7 @@ jobs:
       - name: whole wasm suite
         if: always()
         run: |
-          flags="-vet -strict-style -collection:jm=$GITHUB_WORKSPACE -define:ODIN_TEST_THREADS=1"
+          flags="-linker:msvc -vet -strict-style -collection:jm=$GITHUB_WORKSPACE -define:ODIN_TEST_THREADS=1"
           odin test wasm $flags -out:build/test/wasm.exe
           odin test wasm/fuzz $flags -out:build/test/wasm-fuzz.exe
           odin test tools/wasm-bench $flags -out:build/test/wasm-bench.exe

@@ -26,7 +26,11 @@ just  := quote(just_executable())
 # the guess, as CI sets it.
 libpq_link := if os() == "macos" { `d="$(brew --prefix libpq 2>/dev/null)/lib"; [ -d "$d" ] && echo "-L$d" || true` } else { "" }
 linkflags := env("LINKFLAGS", libpq_link)
-link := if linkflags == "" { "" } else { "-extra-linker-flags:\"" + linkflags + "\"" }
+# Odin links with radlink on Windows unless told otherwise, and radlink leaves
+# the symbols of the static git2.lib and wasm3.lib unresolved.
+linker := if os() == "windows" { "-linker:msvc " } else { "" }
+link := linker + if linkflags == "" { "" } else { "-extra-linker-flags:\"" + linkflags + "\"" }
+
 # Every native library here is built for macOS 11.0, the oldest Odin targets,
 # so a program built with -minimum-os-version:11.0 links them without ld
 # warning that an object was built for a newer macOS. cmake and cc both read
@@ -444,7 +448,7 @@ wasm: _worktree-libs
 [group('wasm')]
 bench args="": wasm
     mkdir -p build/release
-    {{odin}} build tools/wasm-bench -o:speed {{flags}} -out:build/release/wasm-bench{{exe}}
+    {{odin}} build tools/wasm-bench -o:speed {{flags}} {{link}} -out:build/release/wasm-bench{{exe}}
     build/release/wasm-bench{{exe}} tools/wasm-bench/workloads {{args}}
 
 # stream: jm:stream's benchmark and stress tool, tools/stream-bench.
