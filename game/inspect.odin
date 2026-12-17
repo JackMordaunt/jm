@@ -219,12 +219,12 @@ walk :: proc(out: ^[dynamic]Leaf, data: rawptr, info: ^runtime.Type_Info, path: 
 		return
 	}
 	#partial switch kind in base.variant {
-	case runtime.Type_Info_Struct:
+	case ^runtime.Type_Info_Struct:
 		for ii in 0 ..< int(kind.field_count) {
 			field := rawptr(uintptr(data) + kind.offsets[ii])
 			walk(out, field, kind.types[ii], child_path(path, kind.names[ii], allocator), allocator)
 		}
-	case runtime.Type_Info_Array:
+	case ^runtime.Type_Info_Array:
 		if is_plain_value(runtime.type_info_base(kind.elem)) {
 			append(out, Leaf{path, value_text(data, info, allocator)})
 			return
@@ -232,7 +232,7 @@ walk :: proc(out: ^[dynamic]Leaf, data: rawptr, info: ^runtime.Type_Info, path: 
 		for ii in 0 ..< kind.count {
 			walk(out, rawptr(uintptr(data) + uintptr(ii * kind.elem_size)), kind.elem, fmt.aprintf("%s[%d]", path, ii, allocator = allocator), allocator)
 		}
-	case runtime.Type_Info_Enumerated_Array:
+	case ^runtime.Type_Info_Enumerated_Array:
 		if is_plain_value(runtime.type_info_base(kind.elem)) {
 			append(out, Leaf{path, value_text(data, info, allocator)})
 			return
@@ -241,13 +241,13 @@ walk :: proc(out: ^[dynamic]Leaf, data: rawptr, info: ^runtime.Type_Info, path: 
 			name := enum_name(kind.index, kind.min_value + runtime.Type_Info_Enum_Value(ii))
 			walk(out, rawptr(uintptr(data) + uintptr(ii * kind.elem_size)), kind.elem, fmt.aprintf("%s[.%s]", path, name, allocator = allocator), allocator)
 		}
-	case runtime.Type_Info_Fixed_Capacity_Dynamic_Array:
+	case ^runtime.Type_Info_Fixed_Capacity_Dynamic_Array:
 		count := (^int)(uintptr(data) + kind.len_offset)^
 		append(out, Leaf{child_path(path, "len", allocator), fmt.aprint(count, allocator = allocator)})
 		for ii in 0 ..< count {
 			walk(out, rawptr(uintptr(data) + uintptr(ii * kind.elem_size)), kind.elem, fmt.aprintf("%s[%d]", path, ii, allocator = allocator), allocator)
 		}
-	case runtime.Type_Info_Union:
+	case ^runtime.Type_Info_Union:
 		variant := reflect.union_variant_type_info(any{data, info.id})
 		if variant == nil {
 			append(out, Leaf{path, "nil"})
@@ -269,16 +269,16 @@ child_path :: proc(path, name: string, allocator: runtime.Allocator) -> string {
 @(private)
 is_plain_value :: proc(base: ^runtime.Type_Info) -> bool {
 	#partial switch _ in base.variant {
-	case runtime.Type_Info_Integer,
-	     runtime.Type_Info_Float,
-	     runtime.Type_Info_Boolean,
-	     runtime.Type_Info_Rune,
-	     runtime.Type_Info_Enum,
-	     runtime.Type_Info_Bit_Set,
-	     runtime.Type_Info_Complex,
-	     runtime.Type_Info_Quaternion,
-	     runtime.Type_Info_Matrix,
-	     runtime.Type_Info_Simd_Vector:
+	case ^runtime.Type_Info_Integer,
+	     ^runtime.Type_Info_Float,
+	     ^runtime.Type_Info_Boolean,
+	     ^runtime.Type_Info_Rune,
+	     ^runtime.Type_Info_Enum,
+	     ^runtime.Type_Info_Bit_Set,
+	     ^runtime.Type_Info_Complex,
+	     ^runtime.Type_Info_Quaternion,
+	     ^runtime.Type_Info_Matrix,
+	     ^runtime.Type_Info_Simd_Vector:
 		return true
 	}
 	return false
@@ -304,7 +304,7 @@ text_of :: proc(bytes: []u8) -> (text: string, ok: bool) {
 @(private)
 value_text :: proc(data: rawptr, info: ^runtime.Type_Info, allocator: runtime.Allocator) -> string {
 	base := runtime.type_info_base(info)
-	if array, ok := base.variant.(runtime.Type_Info_Array); ok && array.elem.id == u8 {
+	if array, ok := base.variant.(^runtime.Type_Info_Array); ok && array.elem.id == u8 {
 		if text, is_text := text_of(([^]u8)(data)[:array.count]); is_text {
 			return fmt.aprintf("%q", text, allocator = allocator)
 		}
@@ -312,7 +312,7 @@ value_text :: proc(data: rawptr, info: ^runtime.Type_Info, allocator: runtime.Al
 	text := fmt.aprint(any{data, info.id}, allocator = allocator)
 	// fmt prints a bit set's type before its members ("bit_set[State]{Jumping}"):
 	// keep the members (inspect_test.odin pins "keys = {Jumping}").
-	if _, ok := base.variant.(runtime.Type_Info_Bit_Set); ok {
+	if _, ok := base.variant.(^runtime.Type_Info_Bit_Set); ok {
 		if at := strings.index_byte(text, '{'); at > 0 {
 			return text[at:]
 		}
@@ -322,7 +322,7 @@ value_text :: proc(data: rawptr, info: ^runtime.Type_Info, allocator: runtime.Al
 
 @(private)
 enum_name :: proc(index: ^runtime.Type_Info, value: runtime.Type_Info_Enum_Value) -> string {
-	if kind, ok := runtime.type_info_base(index).variant.(runtime.Type_Info_Enum); ok {
+	if kind, ok := runtime.type_info_base(index).variant.(^runtime.Type_Info_Enum); ok {
 		for name, ii in kind.names {
 			if kind.values[ii] == value {
 				return name
