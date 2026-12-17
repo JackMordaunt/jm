@@ -14,7 +14,7 @@ concurrency:
   group: wasm-windows-${{ github.ref }}
   cancel-in-progress: true
 env:
-  ODIN_RELEASE: dev-2026-09
+  ODIN_RELEASE: dev-2026-12
 jobs:
   wasm:
     strategy:

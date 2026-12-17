@@ -28,10 +28,10 @@ concurrency:
   group: test-${{ github.ref }}
   cancel-in-progress: true
 env:
-  ODIN_RELEASE: dev-2026-09
+  ODIN_RELEASE: dev-2026-12
   LIBGIT2_TAG: v1.9.7
   # The release vendor:sdl3 in ODIN_RELEASE is bound against.
-  SDL3_TAG: release-3.4.2
+  SDL3_TAG: release-3.4.20
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -186,6 +186,11 @@ jobs:
           key: blend2d-${{ env.BLEND2D_REF }}-${{ env.ASMJIT_REF }}-${{ runner.os }}-${{ runner.arch }}-v1
       - name: blend2d
         if: steps.blend2d.outputs.cache-hit != 'true'
+        env:
+          # The image's MSVC headers refuse a Clang older than 22 and it ships
+          # Clang 20. This is the headers' own way past that check; other
+          # compilers never read it.
+          CXXFLAGS: -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
         run: |
           git clone -q https://github.com/blend2d/blend2d "$RUNNER_TEMP/blend2d"
           git -C "$RUNNER_TEMP/blend2d" checkout -q "$BLEND2D_REF"
