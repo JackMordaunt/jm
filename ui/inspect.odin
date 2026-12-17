@@ -2,7 +2,6 @@ package ui
 
 import "core:fmt"
 import "jm:ui/ops"
-import "core:path/filepath"
 import "core:slice"
 import "core:strings"
 import "core:unicode/utf8"
@@ -76,7 +75,7 @@ inspect_lines :: proc(got: Inspection, layout: ^Layout, allocator := context.all
 		if got.path != "" {
 			append(&lines, fmt.aprintf("path %s", got.path, allocator = allocator))
 		}
-		append(&lines, fmt.aprintf("%s from %s at %s:%d", b.kind, b.procedure, filepath.base(b.file), b.line, allocator = allocator))
+		append(&lines, fmt.aprintf("%s from %s at %s:%d", b.kind, b.procedure, file_name(b.file), b.line, allocator = allocator))
 		append(&lines, fmt.aprintf("box  %s at %.0f,%.0f  depth %d", size_text(ops.Size{b.rect.w, b.rect.h}), b.rect.x, b.rect.y, b.depth, allocator = allocator))
 		append(&lines, fmt.aprintf("min  %s", size_text(b.min), allocator = allocator))
 		append(&lines, fmt.aprintf("max  %s", size_text(b.max), allocator = allocator))
@@ -136,7 +135,7 @@ layout_report :: proc(f: ^Frame, allocator := context.allocator) -> string {
 		for _ in 0 ..< x.depth {
 			strings.write_string(&b, "  ")
 		}
-		fmt.sbprintf(&b, "%s from %s at %s:%d  %s at %.0f,%.0f  min %s max %s", x.kind, x.procedure, filepath.base(x.file), x.line, size_text(ops.Size{x.rect.w, x.rect.h}), x.rect.x, x.rect.y, size_text(x.min), size_text(x.max))
+		fmt.sbprintf(&b, "%s from %s at %s:%d  %s at %.0f,%.0f  min %s max %s", x.kind, x.procedure, file_name(x.file), x.line, size_text(ops.Size{x.rect.w, x.rect.h}), x.rect.x, x.rect.y, size_text(x.min), size_text(x.max))
 		if name, ok := tags[x.id]; ok {
 			fmt.sbprintf(&b, "  %q", name)
 		}
@@ -361,4 +360,12 @@ box_name :: proc(f: ^Frame, b: Layout_Box) -> string {
 		}
 	}
 	return b.kind
+}
+
+// file_name is path's last element. path is a Source_Code_Location's, which
+// may have either slash; core:path/filepath would do, but it imports
+// core:os, which does not compile for js (Odin dev-2026-12, core/os/wasm.odin).
+@(private = "file")
+file_name :: proc(path: string) -> string {
+	return path[strings.last_index_any(path, "/\\") + 1:]
 }

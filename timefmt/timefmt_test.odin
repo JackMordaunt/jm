@@ -1,3 +1,4 @@
+#+build !js
 package timefmt
 
 import "core:testing"

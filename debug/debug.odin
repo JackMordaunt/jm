@@ -104,7 +104,6 @@ import "base:sanitizer"
 import "core:debug/trace"
 import "core:fmt"
 import "core:mem"
-import "core:path/filepath"
 import "core:slice"
 import "core:strings"
 import "core:sync"
@@ -277,7 +276,7 @@ init :: proc(
 	append(&da.phases, da.phase)
 	da.fail_fast = FAIL_FAST
 	da.fail_in = FAIL_AT
-	da.root = normalize(filepath.dir(loc.file_path), internals)
+	da.root = normalize(source_dir(loc.file_path), internals)
 	when ASAN {
 		asan_owner = da
 		sanitizer.address_set_death_callback(asan_death)
@@ -1732,6 +1731,15 @@ display_path :: proc(da: ^Allocator, path: string) -> string {
 		return rest
 	}
 	return n
+}
+
+// source_dir is the directory of a Source_Code_Location's path, which may
+// have either slash. core:path/filepath's dir would do, but it imports
+// core:os, which does not compile for js (Odin dev-2026-12, core/os/wasm.odin).
+@(private)
+source_dir :: proc(path: string) -> string {
+	slash := strings.last_index_any(path, "/\\")
+	return path[:slash] if slash > 0 else "."
 }
 
 /*

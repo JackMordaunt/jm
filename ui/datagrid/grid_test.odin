@@ -1,3 +1,4 @@
+#+build !js
 package datagrid
 
 import "base:runtime"

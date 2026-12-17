@@ -1,6 +1,5 @@
 package ui
 
-import "core:os"
 import "core:strings"
 
 // Debug_Flag is a switch for inspecting a UI, set on Ctx.debug.
@@ -41,9 +40,7 @@ DEBUG_ENV :: "JM_UI_DEBUG"
 // debug_from_env is the debug flags JM_UI_DEBUG names; an unknown name is
 // ignored, so a typo turns nothing on rather than failing the app.
 debug_from_env :: proc() -> (flags: Debug_Flags) {
-	// The buffer holds the name, NUL-terminated for getenv, then the value.
-	buf: [256]u8
-	v := os.get_env(buf[:], DEBUG_ENV)
+	v := debug_env(context.temp_allocator)
 	for name in strings.split_iterator(&v, ",") {
 		for f in Debug_Flag {
 			if strings.equal_fold(strings.trim_space(name), debug_flag_name(f)) {

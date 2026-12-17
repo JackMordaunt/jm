@@ -1,3 +1,4 @@
+#+build !js
 package debug
 
 import "base:runtime"

@@ -1,3 +1,4 @@
+#+build !js
 package primer
 
 import "core:mem"
