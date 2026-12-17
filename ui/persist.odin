@@ -79,19 +79,19 @@ restore_struct :: proc(gtx: ^Ctx, v: ^$T, allocator := context.allocator) -> boo
 write_fields :: proc(b: ^strings.Builder, base: rawptr, ti: ^runtime.Type_Info, prefix: string) {
 	path: [256]u8
 	#partial switch info in runtime.type_info_base(ti).variant {
-	case runtime.Type_Info_Struct:
+	case ^runtime.Type_Info_Struct:
 		for i in 0 ..< info.field_count {
 			name := prefix == "" ? info.names[i] : fmt.bprintf(path[:], "%s.%s", prefix, info.names[i])
 			write_fields(b, rawptr(uintptr(base) + info.offsets[i]), info.types[i], name)
 		}
-	case runtime.Type_Info_Array:
+	case ^runtime.Type_Info_Array:
 		for i in 0 ..< info.count {
 			name := fmt.bprintf(path[:], "%s[%d]", prefix, i)
 			write_fields(b, rawptr(uintptr(base) + uintptr(i * info.elem_size)), info.elem, name)
 		}
-	case runtime.Type_Info_Integer, runtime.Type_Info_Float, runtime.Type_Info_Boolean, runtime.Type_Info_Enum:
+	case ^runtime.Type_Info_Integer, ^runtime.Type_Info_Float, ^runtime.Type_Info_Boolean, ^runtime.Type_Info_Enum:
 		fmt.sbprintf(b, "%s %v\n", prefix, any{base, ti.id})
-	case runtime.Type_Info_String:
+	case ^runtime.Type_Info_String:
 		if !info.is_cstring {
 			fmt.sbprintf(b, "%s %q\n", prefix, any{base, ti.id})
 		}
@@ -103,7 +103,7 @@ write_fields :: proc(b: ^strings.Builder, base: rawptr, ti: ^runtime.Type_Info, 
 @(private = "file")
 set_field :: proc(base: rawptr, ti: ^runtime.Type_Info, path, value: string, allocator: runtime.Allocator) {
 	#partial switch info in runtime.type_info_base(ti).variant {
-	case runtime.Type_Info_Struct:
+	case ^runtime.Type_Info_Struct:
 		head, rest := split_path(path)
 		for i in 0 ..< info.field_count {
 			if info.names[i] == head {
@@ -111,7 +111,7 @@ set_field :: proc(base: rawptr, ti: ^runtime.Type_Info, path, value: string, all
 				return
 			}
 		}
-	case runtime.Type_Info_Array:
+	case ^runtime.Type_Info_Array:
 		if len(path) < 3 || path[0] != '[' {
 			return
 		}
@@ -128,7 +128,7 @@ set_field :: proc(base: rawptr, ti: ^runtime.Type_Info, path, value: string, all
 			rest = rest[1:]
 		}
 		set_field(rawptr(uintptr(base) + uintptr(i * info.elem_size)), info.elem, rest, value, allocator)
-	case runtime.Type_Info_Integer:
+	case ^runtime.Type_Info_Integer:
 		if path != "" {
 			return
 		}
@@ -139,7 +139,7 @@ set_field :: proc(base: rawptr, ti: ^runtime.Type_Info, path, value: string, all
 		} else if n, ok := strconv.parse_u64(value); ok {
 			store_int(base, ti.size, i64(n))
 		}
-	case runtime.Type_Info_Float:
+	case ^runtime.Type_Info_Float:
 		if path != "" {
 			return
 		}
@@ -151,21 +151,21 @@ set_field :: proc(base: rawptr, ti: ^runtime.Type_Info, path, value: string, all
 				(^f64)(base)^ = f
 			}
 		}
-	case runtime.Type_Info_Boolean:
+	case ^runtime.Type_Info_Boolean:
 		if path != "" {
 			return
 		}
 		if v, ok := strconv.parse_bool(value); ok {
 			store_int(base, ti.size, i64(v))
 		}
-	case runtime.Type_Info_Enum:
+	case ^runtime.Type_Info_Enum:
 		if path != "" {
 			return
 		}
 		if v, ok := reflect.enum_from_name_any(ti.id, value); ok {
 			store_int(base, ti.size, i64(v))
 		}
-	case runtime.Type_Info_String:
+	case ^runtime.Type_Info_String:
 		if path != "" || info.is_cstring {
 			return
 		}

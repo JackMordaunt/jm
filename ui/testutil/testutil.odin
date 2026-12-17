@@ -31,16 +31,16 @@ near :: proc(a, b: f32, tol: f32 = 1e-3) -> bool {
 // must agree so a call reads the same in either form. Defaults are not
 // compared: runtime.Type_Info_Parameters holds only types and names.
 same_params :: proc(a, b: typeid) -> bool {
-	pa, oka := runtime.type_info_base(type_info_of(a)).variant.(runtime.Type_Info_Procedure)
-	pb, okb := runtime.type_info_base(type_info_of(b)).variant.(runtime.Type_Info_Procedure)
+	pa, oka := runtime.type_info_base(type_info_of(a)).variant.(^runtime.Type_Info_Procedure)
+	pb, okb := runtime.type_info_base(type_info_of(b)).variant.(^runtime.Type_Info_Procedure)
 	if !oka || !okb {
 		return false
 	}
 	if pa.params == nil || pb.params == nil {
 		return pa.params == pb.params
 	}
-	ta := pa.params.variant.(runtime.Type_Info_Parameters)
-	tb := pb.params.variant.(runtime.Type_Info_Parameters)
+	ta := pa.params.variant.(^runtime.Type_Info_Parameters)
+	tb := pb.params.variant.(^runtime.Type_Info_Parameters)
 	if len(ta.types) != len(tb.types) {
 		return false
 	}

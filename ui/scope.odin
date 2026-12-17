@@ -153,14 +153,14 @@ scope_hash :: proc(v: $T) -> u64 {
 @(private)
 scope_hash_any :: proc(v: any) -> u64 {
 	#partial switch info in runtime.type_info_core(type_info_of(v.id)).variant {
-	case runtime.Type_Info_String:
+	case ^runtime.Type_Info_String:
 		if !info.is_cstring && info.encoding == .UTF_8 {
 			s := (^string)(v.data)^
 			return fnv_bytes(FNV_OFFSET, transmute([]u8)s)
 		}
-	case runtime.Type_Info_Pointer:
+	case ^runtime.Type_Info_Pointer:
 		return u64(uintptr((^rawptr)(v.data)^))
-	case runtime.Type_Info_Integer:
+	case ^runtime.Type_Info_Integer:
 		h, _ := reflect.as_u64(v)
 		return h
 	}

@@ -583,7 +583,7 @@ data_after_frame :: proc(h: ^Data_Host, subs: ^Subscriptions, r: ^Router) {
 @(private)
 type_name :: proc(id: typeid, allocator: mem.Allocator) -> string {
 	info := type_info_of(id)
-	named, ok := info.variant.(runtime.Type_Info_Named)
+	named, ok := info.variant.(^runtime.Type_Info_Named)
 	assert(ok, "ui: a need or command must be a named type")
 	return strings.concatenate({named.pkg, ".", named.name}, allocator)
 }
