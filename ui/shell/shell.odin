@@ -116,11 +116,6 @@ App :: struct {
 // caller in this codebase spells it shell.default_font.
 default_font :: ui.default_font
 
-// MAX_DT caps ui.Ctx.dt, so an animation that starts after an idle wait
-// does not jump by the whole wait.
-@(private)
-MAX_DT :: 0.1
-
 // GROW is the headroom, in pixels, the image and textures get when a
 // resize outgrows them, and SETTLE how long after the last resize they
 // shrink to fit. LIVE_MS is how long after the last resize vsync stays off.
@@ -436,7 +431,7 @@ step :: proc(l: ^Loop) {
 		ui.debug_tray_toggle(&l.tray)
 	}
 	debug := ui.debug_from_env() | ui.debug_tray_flags(&l.tray)
-	raw_dt := min(f32(now - l.last) / 1e9, MAX_DT)
+	raw_dt := min(f32(now - l.last) / 1e9, ui.MAX_DT)
 	dt := ui.debug_dt(debug, raw_dt)
 	l.last = now
 	l.time += f64(dt)

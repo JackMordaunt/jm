@@ -54,6 +54,10 @@ package ui
 import "core:mem"
 import "jm:ui/ops"
 
+// MAX_DT caps Ctx.dt in ui/shell and ui/web, so an animation that starts
+// after an idle wait does not jump by the whole wait.
+MAX_DT :: 0.1
+
 // UI_Proc builds one frame: it records into gtx.scene and reads events from
 // gtx.router. user is passed through from whatever ran it (ui/shell's App,
 // ui/child's App) untouched.

@@ -57,6 +57,7 @@ An immediate-mode UI whose frame is data, and three design systems on it.
 | `ui/kb` | the binding to kb_text_shape, vendored in `ui/kb/vendor` and statically linked |
 | `ui/accesskit` | the binding to AccessKit's C library (prebuilt, `just accesskit`), and the tree it is fed from a frame's semantic nodes: what a screen reader hears |
 | `ui/shell` | the shell: joins the OS (SDL3 window, events and renderer, AccessKit, native APIs), the `ui` stack and the app; `run_host` runs the same window against a subprocess instead of a local ui proc |
+| `ui/web` | the same ui proc in a web page: runs it in WebAssembly, draws it on a canvas, measures text with the browser and sends input back; `tools/web-build` makes the page. Its package doc lists what a page does not do |
 | `ui/ipc` | length-prefixed frames over a pipe, and spawning a child process wired up for exactly that — the transport under `ui/shell`'s host/subprocess split |
 | `ui/child` | the subprocess half of that split: owns the Model, the ui proc, `Router` and `Layout`, and speaks `ui`'s wire format over its own stdin/stdout |
 | `ui/diagram` | titled, accent-bordered groups of chips and arrows (solid or dashed) for an architecture diagram, over plain `ui` calls |

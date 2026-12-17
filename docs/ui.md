@@ -339,6 +339,24 @@ the picture inspects that frame: the widget, its source line and its box. Any ap
 main gets these steps from `render.headless_step` and `scrub.run`; the kitchens wire up all of
 them.
 
+## Put it in a web page
+
+`ui/web` runs the same ui proc in a browser. `web.run` takes an `App` like `ui/shell`'s, and
+`tools/web-build` makes a directory to serve: the program, the page and the font.
+
+```sh
+tools/web-build examples/web-counter build/web-counter
+python3 -m http.server --directory build/web-counter
+```
+
+Keep `web.run` and `shell.run` in files of their own, tagged `#+build js` and `#+build !js`, as
+`examples/web-counter` does. The model must be a global, since the page goes on after `main`
+returns. Everything the program imports has to compile without `core:os`, and the tests of a
+package it imports carry `#+build !js`, because Odin compiles them with it.
+
+A page draws no images, has no accessibility tree and answers no needs. The package doc at the
+top of `ui/web/web.odin` has the whole list.
+
 ## Data in, data out
 
 A frame is a function of plain data, and the data goes both ways.

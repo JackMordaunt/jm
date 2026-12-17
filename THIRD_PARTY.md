@@ -67,9 +67,11 @@ mark, the Octocat or Mona in a shipped program.
 |------|---------|---------|
 | Liberation (Arimo, Tinos, Cousine metrics) | `ui/shape` tests only | SIL OFL 1.1, `ui/shape/testdata/LICENSE` |
 | Selawik | fluent kitchen, fetched to the user's font folder | SIL OFL 1.1 |
+| [Inter](https://rsms.me/inter/), Latin subset from @fontsource-variable/inter 5.3.2 | every page `tools/web-build` makes | SIL OFL 1.1, `ui/web/page/inter-LICENSE.txt` |
 | Noto Sans | both kitchens, from the system | SIL OFL 1.1 |
 
-No font is embedded in a jm package. A program that bundles one ships its OFL text.
+No font is embedded in a program built for a desktop. `tools/web-build` puts Inter and its licence
+beside the page; serve both. A program that bundles another font ships its OFL text.
 
 ## Example assets
 

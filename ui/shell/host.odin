@@ -364,7 +364,7 @@ host_step :: proc(l: ^Host_Loop) {
 	}
 
 	now := sdl3.GetTicksNS()
-	dt := min(f32(now - l.last) / 1e9, MAX_DT)
+	dt := min(f32(now - l.last) / 1e9, ui.MAX_DT)
 	l.last = now
 
 	w := &l.w

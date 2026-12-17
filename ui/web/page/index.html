@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title></title>
+  <link rel="icon" href="data:,">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    #stage { height: 100%; overflow: hidden; }
+    canvas { display: block; outline: none; touch-action: none; }
+    #message { position: fixed; inset: 0; display: grid; place-content: center; padding: 1em;
+      font: 16px/1.5 system-ui, sans-serif; text-align: center; background: Canvas; color: CanvasText; }
+    #message[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <div id="stage"><canvas tabindex="0"></canvas></div>
+  <p id="message" role="status">Loading…</p>
+  <noscript>This page needs JavaScript and WebAssembly.</noscript>
+  <script src="odin.js"></script>
+  <script type="module">
+    import { start } from './web.js';
+
+    const message = document.querySelector('#message');
+    const stop = (error) => {
+      console.error(error);
+      message.textContent = 'This page stopped working. Reload it to start again.';
+      message.hidden = false;
+    };
+    try {
+      await start({
+        canvas: document.querySelector('canvas'),
+        stage: document.querySelector('#stage'),
+        wasm: await (await fetched('app.wasm')).arrayBuffer(),
+        odin: window.odin,
+        onError: stop,
+      });
+      message.hidden = true;
+    } catch (error) {
+      stop(error);
+    }
+
+    async function fetched(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+      return response;
+    }
+  </script>
+</body>
+</html>

@@ -1136,6 +1136,22 @@ i18n-test: sqlite blend2d kb
       {{odin}} test "$p" {{flags}} {{link}} -out:build/test/$(echo "$p" | tr / -){{exe}}
     done
 
+# examples/web-counter: one ui proc in a window and in a web page. The page
+# needs wasm-ld, from LLVM's lld.
+#
+# Build the counter as a web page into build/web-counter
+[group('ui/example')]
+web-counter:
+    ODIN={{odin}} tools/web-build examples/web-counter build/web-counter -vet -strict-style
+
+# jm:ui/web's suite, on the built page: needs Node 22 or later for its test
+# runner and Intl.Segmenter, and no browser.
+#
+# Run jm:ui/web's tests
+[group('ui/example')]
+web-test: web-counter
+    node --test ui/web/web.test.mjs
+
 # examples/gallery: a grid of ten thousand pictures made on demand, each a
 # need while its row is in view, abandoned when scrolled away before it
 # is done. Pictures go under the temp directory, a folder per run.

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Build a jm:ui/web program and the page that runs it, ready to serve:
+#
+#   tools/web-build <package dir> <out dir> [odin build flags]
+#
+# ODIN names the compiler. On Linux and macOS it links wasm with the wasm-ld on
+# PATH, which is in LLVM's lld package. The stack goes first and is 1 MB: overflowing it then
+# traps, where after the data it would overwrite the program's globals.
+set -euo pipefail
+
+if [ $# -lt 2 ]; then
+  echo "usage: tools/web-build <package dir> <out dir> [odin build flags]" >&2
+  exit 2
+fi
+package=$1 out=$2
+shift 2
+odin=${ODIN:-odin}
+jm=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+
+command -v wasm-ld >/dev/null || {
+  echo "web-build: wasm-ld is not on PATH; install LLVM's lld" >&2
+  exit 1
+}
+mkdir -p "$out"
+"$odin" build "$package" -target:js_wasm32 -collection:jm="$jm" -out:"$out/app.wasm" \
+  -extra-linker-flags:"--stack-first -z stack-size=1048576" "$@"
+cp "$jm"/ui/web/page/* "$out/"
+cp "$("$odin" root)/core/sys/wasm/js/odin.js" "$out/"

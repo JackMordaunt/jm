@@ -73,6 +73,8 @@ ui           blend2d  fetch and compile Blend2D into ui/blend2d/lib
              hot-architecture  build the hot-reloaded architecture diagram
              text-lab  build and open the hot-reloaded text lab: scripts, bidi, emoji, carets
              text-png Scripts  render one text-lab page, whole, to build/
+ui/example   web-counter  build the example web page into build/web-counter
+             web-test  run jm:ui/web's tests against it, under Node
 ui/material  material-kitchen  build and open the hot-reloaded M3 kitchen
              material-png Chips  render one M3 kitchen page to build/
              material-tokens  regenerate ui/material/tokens from the m3e-kit
@@ -110,7 +112,7 @@ root; `ODIN_RUN_COLLECTION` overrides it.
 
 | Workflow | What it runs |
 |----------|--------------|
-| `.github/workflows/test.yml` | `just check`, then `just link test` on Linux, macOS and Windows |
+| `.github/workflows/test.yml` | `just check`, `just web-test`, then `just link test` on Linux, macOS and Windows |
 | `wasm-windows.yml` | the shorter loop for jm:wasm on Windows alone |
 
 > [!TIP]

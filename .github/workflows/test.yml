@@ -45,6 +45,13 @@ jobs:
           release: ${{ env.ODIN_RELEASE }}
       - uses: extractions/setup-just@f8a3cce218d9f83db3a2ecd90e41ac3de6cdfd9b  # v3.1.0
       - run: just check
+      # The page is the same on every platform, so one builds and tests it.
+      - name: web page
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends lld
+          command -v wasm-ld || sudo ln -s "$(find /usr/lib/llvm-*/bin -name wasm-ld | sort -V | tail -1)" /usr/local/bin/wasm-ld
+          just web-test
 
   test:
     strategy:
