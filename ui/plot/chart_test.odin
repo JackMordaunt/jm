@@ -135,7 +135,7 @@ test_hovering_shows_every_series_at_the_nearest_x :: proc(t: ^testing.T) {
 	ui.probe_frame(&p)
 	testing.expectf(
 		t,
-		strings.contains(semantics(&p), `\u2013 Paraguay`),
+		strings.contains(semantics(&p), `– Paraguay`),
 		"a gap reads as a dash:\n%s",
 		semantics(&p),
 	)
@@ -302,7 +302,7 @@ test_plain_states_say_what_is_wrong :: proc(t: ^testing.T) {
 	ui.probe_frame(&p)
 	testing.expectf(
 		t,
-		strings.contains(semantics(&p), `status "Loading\u2026"`),
+		strings.contains(semantics(&p), `status "Loading…"`),
 		"loading with none:\n%s",
 		semantics(&p),
 	)
@@ -348,7 +348,7 @@ test_bars_read_their_category :: proc(t: ^testing.T) {
 	testing.expectf(
 		t,
 		strings.contains(sem, `tooltip "Feb"`) &&
-		strings.contains(sem, `\u2212$4.00 Invoices; $6.00 Refunds; $2.00 Total`),
+		strings.contains(sem, `−$4.00 Invoices; $6.00 Refunds; $2.00 Total`),
 		"the middle category:\n%s",
 		sem,
 	)
@@ -379,7 +379,7 @@ test_boxes_read_their_summary_and_name_an_outlier :: proc(t: ^testing.T) {
 		t,
 		strings.contains(
 			sem,
-			`5.50 Rigs; 3.25 \u2013 7.75 middle half; 1.00 \u2013 9.00 whiskers`,
+			`5.50 Rigs; 3.25 – 7.75 middle half; 1.00 – 9.00 whiskers`,
 		),
 		"the summary:\n%s",
 		sem,
@@ -773,7 +773,7 @@ test_grouped_bars_walk_bar_by_bar :: proc(t: ^testing.T) {
 	sem := semantics(&p)
 	testing.expectf(
 		t,
-		strings.contains(sem, `active "Refunds, Feb: \u22123.00"`),
+		strings.contains(sem, `active "Refunds, Feb: −3.00"`),
 		"the second bar of the second group:\n%s",
 		sem,
 	)

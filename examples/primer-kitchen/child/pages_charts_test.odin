@@ -28,8 +28,8 @@ test_the_charts_page_draws_the_admin_charts :: proc(t: ^testing.T) {
 		`"Bar chart, 12 categories, 3 of 3 series shown`,
 		`"Box plot, 5 categories, 2 of 2 series shown`,
 		`group "Fourteen months of hours, plot"`,
-		`status "Loading\u2026"`,
-		`alert "Couldn\u2019t reach the pool API"`,
+		`status "Loading…"`,
+		`alert "Couldn’t reach the pool API"`,
 	}
 	for w in want {
 		testing.expectf(t, strings.contains(sem, w), "the page lacks %s:\n%s", w, sem)
