@@ -104,7 +104,7 @@ item_control_events :: proc(l: ^Action_List, it: ^List_Item, memo: ^Item_Memo, d
 	}
 
 	id := ui.id_mix(it.id, ITEM_ACTION)
-	changed, pressed, hovered := false, false, false
+	pressed, hovered := false, false
 	switch c.kind {
 	case .None:
 	case .Switch:
@@ -116,7 +116,7 @@ item_control_events :: proc(l: ^Action_List, it: ^List_Item, memo: ^Item_Memo, d
 		if step != 0 {
 			want = step > 0
 		}
-		changed = want != c.on^
+		it.changed = want != c.on^
 		c.on^ = want
 		it.value = int(want)
 		pressed, hovered = it.ctl.press, it.ctl.hovered
@@ -137,13 +137,9 @@ item_control_events :: proc(l: ^Action_List, it: ^List_Item, memo: ^Item_Memo, d
 		if step != 0 {
 			want = clamp(want + step, 0, len(c.segments) - 1)
 		}
-		changed = want != c.selected^
+		it.changed = want != c.selected^
 		c.selected^ = want
 		it.value = want
-	}
-
-	if changed && c.changed != nil {
-		c.changed^ = true
 	}
 
 	if pressed && !dead {

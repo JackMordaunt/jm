@@ -242,6 +242,7 @@ List_Item :: struct {
 	control:                                                        Item_Control,
 	ctl:                                                            Control, // the switch
 	value:                                                          int, // the control's value after this frame's input: 1 for a switch that is on, else the segment
+	changed:                                                        bool, // the value changed this frame
 	segs:                                                           []Control,
 }
 
@@ -260,15 +261,14 @@ Item_Control_Kind :: enum u8 {
 // off, Right on; segments: the previous and next, stopping at the ends),
 // and a press on the control operates it without activating the item.
 // name is the control's accessible name (a segment's is its label).
-// changed, when set, is true on the frame the value changed. A segment
-// with an icon draws only the icon and shows its label in a tooltip.
+// A segment with an icon draws only the icon and shows its label in a
+// tooltip.
 Item_Control :: struct {
 	kind:     Item_Control_Kind,
 	on:       ^bool,
 	segments: []Segment,
 	selected: ^int,
 	name:     string,
-	changed:  ^bool,
 }
 
 @(private)
@@ -375,7 +375,8 @@ action_list_item_id :: proc(base: ops.Area_Id, index: int) -> ops.Area_Id {
 // action_clicked; menus and listboxes take none. Returns true on the
 // frame it is activated: a click, Enter or Space while focused, or the
 // owner's activate while it is the active descendant. inline puts a
-// switch or segmented control in the trailing slot (Item_Control).
+// switch or segmented control in the trailing slot (Item_Control), and
+// inline_changed, when set, is true on the frame its value changed.
 action_list_item :: proc(
 	l: ^Action_List,
 	label: string,
@@ -402,6 +403,7 @@ action_list_item :: proc(
 	state := Interaction.Live,
 	leading_color := ops.Color{},
 	inline := Item_Control{},
+	inline_changed: ^bool = nil,
 ) -> bool {
 	gtx := l.gtx
 	i := l.n
@@ -445,6 +447,9 @@ action_list_item :: proc(
 		list_item_events(l, &it)
 	}
 	item_control_events(l, &it, memo, dead, disabled ? .Disabled : state)
+	if it.changed && inline_changed != nil {
+		inline_changed^ = true
+	}
 	activated := it.c.clicked && !dead
 	if l.o.focus == .Descendant && l.o.activate && i == l.o.active && !dead {
 		activated = true

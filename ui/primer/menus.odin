@@ -349,7 +349,8 @@ action_menu_item_switch :: proc(
 		hint = hint,
 		disabled = disabled,
 		state = state,
-		inline = {kind = .Switch, on = on, name = switch_name != "" ? switch_name : label, changed = &flipped},
+		inline = {kind = .Switch, on = on, name = switch_name != "" ? switch_name : label},
+		inline_changed = &flipped,
 	)
 	if chosen && !keep_open {
 		m.chosen = true
@@ -385,7 +386,8 @@ action_menu_item_segmented :: proc(
 		leading = leading,
 		disabled = disabled,
 		state = state,
-		inline = {kind = .Segmented, segments = segments, selected = selected, name = name != "" ? name : label, changed = &changed},
+		inline = {kind = .Segmented, segments = segments, selected = selected, name = name != "" ? name : label},
+		inline_changed = &changed,
 	)
 	if chosen {
 		selected^ = (clamp(selected^, 0, len(segments) - 1) + 1) % len(segments)
