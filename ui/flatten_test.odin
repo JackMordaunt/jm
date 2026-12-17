@@ -352,9 +352,9 @@ test_flatten_pins_a_sticky_run_to_its_scroll_box :: proc(t: ^testing.T) {
 	frame :: proc(h: ^Harness, scroll: f32) -> (fill_y, hit_y: f32) {
 		harness_frame(h)
 		gtx := &h.gtx
-		offset := Scroll_Offset{0, scroll}
+		offset := new_clone(Scroll_Offset{0, scroll}, context.temp_allocator)
 		{
-			sb := scroll_box_open(gtx, offset = &offset); defer close(&sb)
+			sb := scroll_box_open(gtx, offset = offset); defer close(&sb)
 			col := column_open(gtx); defer close(&col)
 			spacer(gtx, 100)
 			p := widget_open(gtx)

@@ -231,12 +231,14 @@ test_an_issue_prints_with_the_temp_allocator_wrapped :: proc(t: ^testing.T) {
 	setup(&da)
 	defer destroy(&da)
 
-	a: Arena
-	temp, ok := temp_init(&a, &da)
+	a := new(Arena)
+	defer free(a)
+
+	temp, ok := temp_init(a, &da)
 	if !testing.expect(t, ok, "temp_init refused the thread's temp allocator") {
 		return
 	}
-	defer temp_destroy(&a)
+	defer temp_destroy(a)
 
 	context.temp_allocator = temp
 	context.allocator = allocator(&da)
@@ -264,12 +266,15 @@ test_temp_wrapper_keeps_the_temp_guard_working :: proc(t: ^testing.T) {
 	da: Allocator
 	setup(&da)
 	defer destroy(&da)
-	a: Arena
-	temp, ok := temp_init(&a, &da)
+	a := new(Arena)
+	defer free(a)
+
+	temp, ok := temp_init(a, &da)
 	if !testing.expect(t, ok, "temp_init refused the thread's temp allocator") {
 		return
 	}
-	defer temp_destroy(&a)
+	defer temp_destroy(a)
+
 	context.temp_allocator = temp
 	free_all(context.temp_allocator)
 
